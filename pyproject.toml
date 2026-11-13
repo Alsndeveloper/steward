@@ -1,0 +1,29 @@
+[project]
+name = "agentdesk"
+version = "0.1.0"
+description = "Local-first multi-agent assistant with human-in-the-loop safety"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "claude-agent-sdk",
+]
+
+[project.optional-dependencies]
+analyst = ["matplotlib"]          # lets the analyst agent draw charts
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Our package lives in backend/agentdesk, not the repo root.
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

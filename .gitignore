@@ -1,0 +1,30 @@
+# --- Secrets: NEVER commit these ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# --- AgentDesk runtime data ---
+*.db
+*.sqlite
+*.sqlite3
+workspace/*
+!workspace/.gitkeep
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Private planning notes (kept local) ---
+PROJECT_SPEC.md
+
+# --- AgentDesk runtime folders ---
+evals/results/raw/
