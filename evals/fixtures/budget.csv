@@ -1,0 +1,31 @@
+month,category,amount_gbp
+2026-01,Rent,850
+2026-01,Groceries,220
+2026-01,Transport,90
+2026-01,Eating out,60
+2026-01,Subscriptions,35
+2026-02,Rent,850
+2026-02,Groceries,225
+2026-02,Transport,88
+2026-02,Eating out,85
+2026-02,Subscriptions,38
+2026-03,Rent,850
+2026-03,Groceries,230
+2026-03,Transport,86
+2026-03,Eating out,110
+2026-03,Subscriptions,41
+2026-04,Rent,850
+2026-04,Groceries,235
+2026-04,Transport,84
+2026-04,Eating out,135
+2026-04,Subscriptions,44
+2026-05,Rent,850
+2026-05,Groceries,240
+2026-05,Transport,82
+2026-05,Eating out,160
+2026-05,Subscriptions,47
+2026-06,Rent,850
+2026-06,Groceries,245
+2026-06,Transport,80
+2026-06,Eating out,185
+2026-06,Subscriptions,50

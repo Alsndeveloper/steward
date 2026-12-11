@@ -28,3 +28,4 @@ PROJECT_SPEC.md
 
 # --- AgentDesk runtime folders ---
 evals/results/raw/
+evals/results/smoke/
