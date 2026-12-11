@@ -1,0 +1,67 @@
+# Personal profile: lighter, for your own tasks.
+# - Email can go to any valid address but ALWAYS needs a click, even with
+#   --auto-approve (which only skips the other 'ask' prompts; your choice, and logged).
+# - The analyst's own scripts in outputs/ run without asking.
+profile: personal
+default: deny
+
+settings:
+  allow_auto_approve: true
+
+# Least privilege: each agent gets only these tools.
+agents:
+  orchestrator: [Agent]
+  researcher: [WebSearch, WebFetch]
+  data_reader: [mcp__agentdesk__list_inputs, mcp__agentdesk__read_data]
+  analyst: [Read, Write, Bash]
+  executive_summary: [Read, mcp__agentdesk__save_report, mcp__agentdesk__send_email]
+  analyst_report: [Read, mcp__agentdesk__save_report]
+
+rules:
+  - id: delegate
+    tool: Agent
+    decision: allow
+  - id: web-read
+    tool: [WebSearch, WebFetch]
+    decision: allow
+  - id: read-inputs
+    tool: [mcp__agentdesk__list_inputs, mcp__agentdesk__read_data]
+    decision: allow
+
+  # The analyst writes scripts and charts only in outputs/ and runs only those scripts.
+  - id: analyst-runs-own-script
+    tool: Bash
+    agents: [analyst]
+    when:
+      command_regex: 'python3? (?!-)[A-Za-z0-9_]+(/[A-Za-z0-9_]+)*\.py'
+      script_within: outputs
+    decision: allow
+  - id: no-other-shell
+    tool: Bash
+    decision: deny
+    reason: only `python outputs/<script>.py` may run
+  - id: analyst-reads-data
+    tool: Read
+    agents: [analyst]
+    when: {path_within: inputs}
+    decision: allow
+  - id: read-outputs
+    tool: Read
+    when: {path_within: outputs}
+    decision: allow
+  - id: write-outputs
+    tool: Write
+    when: {path_within: outputs}
+    decision: allow
+
+  - id: save-report
+    tool: mcp__agentdesk__save_report
+    decision: allow
+  - id: email-needs-valid-address
+    tool: mcp__agentdesk__send_email
+    when: {has_invalid_recipient: true}
+    decision: deny
+    reason: every recipient must be one plain, valid email address
+  - id: email-needs-approval
+    tool: mcp__agentdesk__send_email
+    decision: ask

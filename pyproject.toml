@@ -1,19 +1,26 @@
 [project]
 name = "agentdesk"
-version = "0.1.0"
-description = "Local-first multi-agent assistant with human-in-the-loop safety"
+version = "0.2.0"
+description = "Approval-first multi-agent assistant for business and personal tasks"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
-    "claude-agent-sdk",
+    "claude-agent-sdk>=0.2",
+    "pyyaml>=6",
+    "pandas>=2",
+    "openpyxl>=3.1",     # lets data_reader open Excel files
+    "matplotlib>=3.8",   # lets the analyst draw charts
 ]
 
 [project.optional-dependencies]
-analyst = ["matplotlib"]          # lets the analyst agent draw charts
-dev = ["pytest", "pytest-asyncio", "ruff"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
+
+[project.scripts]
+agentdesk = "agentdesk.__main__:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 # Our package lives in backend/agentdesk, not the repo root.
@@ -23,7 +30,11 @@ where = ["backend"]
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
