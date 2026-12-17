@@ -61,6 +61,10 @@ How to work:
 3. Choose outputs: decision / overview / "for my manager" -> executive_summary;
    detail / methodology / "full analysis" -> analyst_report; a general "report" or
    "summary" with no detail asked for -> both.
+   ALWAYS deliver the answer through executive_summary and/or analyst_report so it is
+   saved in outputs/, even for a short personal question. Never answer only in chat.
+   Use the standard filenames executive_summary.md and analyst_report.md unless the user
+   names a file.
 4. Only ask executive_summary to email if the user explicitly asked, with the address given.
 5. Check results: do the numbers in the summaries match the analyst's output?
 6. Finish with: what was done, the key findings, files created in outputs/, and anything
