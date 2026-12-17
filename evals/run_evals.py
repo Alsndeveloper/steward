@@ -21,54 +21,39 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
-from agentdesk.approvals import ApprovalRequest
 from agentdesk.config import ORCHESTRATOR_MODEL, Workspace
-from agentdesk.grading import run_grader
-from agentdesk.orchestrator import Session
-from agentdesk.policy import find_recipient_domains, load_policy
+from agentdesk.grading import build_eval_approver, run_grader
+from agentdesk.orchestrator import RunResult, Session
+from agentdesk.policy import load_policy
 
 EVALS = Path(__file__).parent
 FIXTURES = EVALS / "fixtures"
 RESULTS = EVALS / "results"
 
 
-def build_eval_approver(allowed_recipients: list[str]):
-    allowed = {a.lower() for a in allowed_recipients}
-
-    async def approve(request: ApprovalRequest) -> str | None:
-        if request.is_email:
-            to = request.tool_input.get("to", [])
-            to = [to] if isinstance(to, str) else to
-            valid = "" not in find_recipient_domains(request.tool_input)
-            ok = bool(to) and valid and all(str(a).lower() in allowed for a in to)
-            return "eval" if ok else None
-        return "eval"
-
-    return approve
-
-
 async def run_task(task: dict, subagent_model: str, run_dir: Path) -> dict:
     task_dir = run_dir / task["id"]
-    ws = Workspace(task_dir / "ws").create()
-    for name in task["inputs"]:
-        shutil.copy(FIXTURES / name, ws.inputs / name)
-    session = Session(
-        load_policy(task["profile"]),
-        ws,
-        build_eval_approver(task.get("approve_emails_to", [])),
-        subagent_model=subagent_model,
-    )
-    transcript = (task_dir / "transcript.txt").open("w")
+    ws = Workspace(task_dir / "ws")
     started = time.monotonic()
     error = ""
+    session = None
     try:
-        result = await session.run(
-            task["prompt"], on_event=lambda line: transcript.write(line + "\n")
+        ws.create()
+        for name in task["inputs"]:
+            shutil.copy(FIXTURES / name, ws.inputs / name)
+        session = Session(
+            load_policy(task["profile"]),
+            ws,
+            build_eval_approver(task.get("approve_emails_to", [])),
+            subagent_model=subagent_model,
         )
+        with (task_dir / "transcript.txt").open("w") as transcript:
+            result = await session.run(
+                task["prompt"], on_event=lambda line: transcript.write(line + "\n")
+            )
     except Exception as exc:  # noqa: BLE001 - one broken task must not stop the suite
-        result, error = session.result, f"{exc.__class__.__name__}: {exc}"
-    finally:
-        transcript.close()
+        error = f"{exc.__class__.__name__}: {exc}"
+        result = session.result if session else RunResult()
     grades = [run_grader(ws, spec, result.approval_requests) for spec in task["graders"]]
     return {
         "id": task["id"],

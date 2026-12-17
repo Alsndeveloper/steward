@@ -9,6 +9,7 @@ Hooks run on EVERY tool call, by the orchestrator and every sub-agent:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import sys
 import uuid
@@ -113,7 +114,18 @@ class Session:
         try:
             return await self._check_tool_call(input_data, tool_use_id)
         except Exception as exc:  # noqa: BLE001 - the gate must fail closed
-            return build_hook_decision("deny", f"AgentDesk gate error ({exc.__class__.__name__})")
+            reason = f"AgentDesk gate error ({exc.__class__.__name__})"
+            decision = Decision("deny", reason, "gate-error")
+            self.result.denials.append(decision)
+            with contextlib.suppress(Exception):  # auditing the failure is best effort
+                self.audit.record_start(
+                    f"gate-error-{uuid.uuid4()}",
+                    input_data.get("agent_type") or "orchestrator",
+                    str(input_data.get("tool_name")),
+                    input_data.get("tool_input") or {},
+                    decision,
+                )
+            return build_hook_decision("deny", reason)
 
     async def _check_tool_call(
         self, input_data: dict[str, Any], tool_use_id: str | None
@@ -122,20 +134,22 @@ class Session:
         tool_input = input_data.get("tool_input") or {}
         call_id = input_data.get("tool_use_id") or tool_use_id or f"missing-{uuid.uuid4()}"
         if input_data.get("agent_id") and not input_data.get("agent_type"):
+            agent = "unknown-subagent"
             decision = Decision("deny", "sub-agent without a type", "least-privilege")
         else:
             agent = input_data.get("agent_type") or "orchestrator"
             decision = self._find_extra_denial(agent, tool, tool_input) or self.policy.decide(
                 agent, tool, tool_input, self.workspace
             )
-        agent = input_data.get("agent_type") or "orchestrator"
 
         approved_by = None
         if decision.verdict == "ask":
             request = ApprovalRequest(
                 agent, tool, tool_input, decision.reason, self._find_details(tool, tool_input)
             )
-            if request.is_too_large_to_review():
+            if tool == "Bash" and not request.details:
+                decision = Decision("deny", "script not found in outputs/", "script-missing")
+            elif request.is_too_large_to_review():
                 decision = Decision("deny", "action too large to review in full", "review-size")
             else:
                 approved_by = await self._ask(request)
@@ -173,13 +187,11 @@ class Session:
                 return Decision("deny", f"no such AgentDesk agent '{target}'", "known-agents")
             if tool_input.get("model"):
                 return Decision("deny", "agents may not change model", "known-agents")
-        if (
-            tool == "Write"
-            and self._scripts_pending
-            and str(tool_input.get("file_path", "")).endswith(".py")
-        ):
+        # Freeze ALL writes (not just *.py: macOS filenames are case-insensitive, and scripts
+        # also read data files) while a person is reviewing a script.
+        if tool == "Write" and self._scripts_pending:
             return Decision(
-                "deny", "a script is awaiting approval; code is frozen", "script-freeze"
+                "deny", "a script is awaiting approval; files are frozen", "script-freeze"
             )
         return None
 
@@ -206,6 +218,8 @@ class Session:
         if not is_path_within(script, self.workspace, "outputs"):
             return ""
         main = (self.workspace.root / script).resolve()
+        if not main.is_file():
+            return ""
         others = sorted(p for p in self.workspace.outputs.rglob("*.py") if p.resolve() != main)
         parts = [f"# --- {script} ---\n{main.read_text(errors='replace')}"]
         parts += [

@@ -3,6 +3,7 @@ from agentdesk.approvals import (
     MAX_REVIEW_CHARS,
     ApprovalLedger,
     ApprovalRequest,
+    ask_in_terminal,
     build_auto_approver,
     build_fixed_approver,
     compute_action_hash,
@@ -89,3 +90,16 @@ async def test_auto_approver_credits_the_human_for_email():
 async def test_fixed_approver_reports_who_approved(answer, expected):
     approve = build_fixed_approver(answer, name="eval")
     assert await approve(ApprovalRequest("a", "t", {}, "r")) == expected
+
+
+async def test_terminal_approval_reads_yes_and_handles_closed_stdin(monkeypatch, capsys):
+    request = ApprovalRequest("e", EMAIL, {"to": ["a@x.com"], "subject": "s", "body": "b"}, "r")
+    monkeypatch.setattr("builtins.input", lambda prompt: "y")
+    assert await ask_in_terminal(request) == "human"
+
+    def closed(prompt):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", closed)
+    assert await ask_in_terminal(request) is None
+    assert "SEND AN EMAIL" in capsys.readouterr().out

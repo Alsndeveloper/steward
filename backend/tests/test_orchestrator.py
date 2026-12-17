@@ -228,3 +228,45 @@ async def test_run_collects_events_and_result(tmp_path):
     )
     with pytest.raises(SessionUsedError):
         await session.run("again")
+
+
+async def test_all_writes_are_frozen_while_a_script_awaits_approval(tmp_path):
+    session, _ = make_session(tmp_path)
+    (session.workspace.outputs / "stats.py").write_text("print(1)")
+    results = []
+
+    async def approver(request):
+        for i, path in enumerate(["outputs/STATS.PY", "outputs/data.csv"]):
+            results.append(
+                await check(session, hook_input("Write", "analyst", f"w{i}", file_path=path))
+            )
+        return "human"
+
+    session.approver = approver
+    await check(session, hook_input("Bash", "analyst", command="python outputs/stats.py"))
+    assert [r[0] for r in results] == ["deny", "deny"]
+
+
+async def test_missing_script_is_denied_with_a_clear_reason(tmp_path):
+    session, seen = make_session(tmp_path)
+    verdict, out = await check(
+        session, hook_input("Bash", "analyst", command="python outputs/nope.py")
+    )
+    assert verdict == "deny"
+    assert "not found" in out["hookSpecificOutput"]["permissionDecisionReason"]
+    assert seen == []
+
+
+async def test_gate_errors_are_audited(tmp_path):
+    session, _ = make_session(tmp_path)
+    await check(session, hook_input("Agent", subagent_type="analyst"))
+    await check(session, hook_input("Agent", subagent_type="analyst"))  # duplicate id -> error
+    assert session.audit.find_recent()[0]["rule"] == "gate-error"
+    assert session.result.denials[-1].rule == "gate-error"
+
+
+async def test_untyped_sub_agent_is_logged_as_unknown(tmp_path):
+    session, _ = make_session(tmp_path)
+    data = {"tool_name": "Read", "tool_input": {}, "tool_use_id": "t1", "agent_id": "x"}
+    await check(session, data)
+    assert session.audit.find_recent()[0]["agent"] == "unknown-subagent"
