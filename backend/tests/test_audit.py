@@ -2,8 +2,8 @@ import os
 import sqlite3
 
 import pytest
-from agentdesk import audit as audit_module
-from agentdesk.audit import (
+from steward import audit as audit_module
+from steward.audit import (
     MAX_INPUT_CHARS,
     AuditConfigError,
     AuditLog,
@@ -11,8 +11,8 @@ from agentdesk.audit import (
     is_postgres_url,
     summarise_input,
 )
-from agentdesk.config import Workspace
-from agentdesk.policy import Decision
+from steward.config import Workspace
+from steward.policy import Decision
 
 ALLOW = Decision("allow", "rule 'x'", "x")
 DENY = Decision("deny", "nope", "least-privilege")

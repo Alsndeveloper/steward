@@ -1,7 +1,7 @@
 # Architecture
 
 ```
- You ──► agentdesk CLI ──► Orchestrator (Claude Agent SDK, plans + delegates only)
+ You ──► steward CLI ──► Orchestrator (Claude Agent SDK, plans + delegates only)
                                │ Agent tool
         ┌──────────────┬───────┴──────┬──────────────┬───────────────────┐
    data_reader     researcher      analyst     executive_summary   analyst_report
@@ -18,9 +18,9 @@
 
 ## Request flow
 
-1. `agentdesk --profile business "..."` builds a `Session` (policy + workspace + approver).
+1. `steward --profile business "..."` builds a `Session` (policy + workspace + approver).
 2. The orchestrator plans and delegates with the `Agent` tool. The gate only lets it start the
-   five AgentDesk agents, and never with a different model.
+   five Steward agents, and never with a different model.
 3. Each sub-agent call goes through `Session.check_tool_call`:
    policy decision → (if *ask*) human approval → audit row → allow or deny.
 4. Tool results from files, the web and `Read` carry an "untrusted data" notice.

@@ -1,6 +1,6 @@
 """Command line:
-agentdesk [--profile business|personal] [--auto-approve] "your request"
-agentdesk audit [--limit N]
+steward [--profile business|personal] [--auto-approve] "your request"
+steward audit [--limit N]
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from .policy import PolicyError, load_policy
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="agentdesk", description="Approval-first multi-agent assistant."
+        prog="steward", description="Approval-first multi-agent assistant."
     )
     parser.add_argument("request", nargs="+", help='your request, or "audit" to show the log')
     parser.add_argument("--profile", default="business", help="business, personal or a .yaml path")
@@ -74,7 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     except (PolicyError, AuditConfigError) as exc:
         print(f"Setup error: {exc}", file=sys.stderr)
         return 2
-    print(f"AgentDesk | profile: {policy.profile} | workspace: {workspace.root}")
+    print(f"Steward | profile: {policy.profile} | workspace: {workspace.root}")
     result = asyncio.run(session.run(" ".join(args.request)))
     print(
         f"\nDone: {result.subtype} | {result.num_turns} turns | {result.duration_s:.1f}s | "

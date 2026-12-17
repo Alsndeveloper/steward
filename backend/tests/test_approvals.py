@@ -1,5 +1,5 @@
 import pytest
-from agentdesk.approvals import (
+from steward.approvals import (
     MAX_REVIEW_CHARS,
     ApprovalLedger,
     ApprovalRequest,
@@ -10,7 +10,7 @@ from agentdesk.approvals import (
     escape_for_terminal,
 )
 
-EMAIL = "mcp__agentdesk__send_email"
+EMAIL = "mcp__steward__send_email"
 
 
 def test_hash_changes_when_the_action_changes():

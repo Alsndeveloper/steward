@@ -11,7 +11,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# --- AgentDesk runtime data ---
+# --- Steward runtime data ---
 *.db
 *.sqlite
 *.sqlite3
@@ -26,7 +26,7 @@ workspace/*
 # --- Private planning notes (kept local) ---
 PROJECT_SPEC.md
 
-# --- AgentDesk runtime folders ---
+# --- Steward runtime folders ---
 evals/results/raw/
 evals/results/smoke/
 evals/results/*.log

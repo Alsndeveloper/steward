@@ -21,10 +21,10 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
-from agentdesk.config import ORCHESTRATOR_MODEL, Workspace
-from agentdesk.grading import build_eval_approver, run_grader
-from agentdesk.orchestrator import RunResult, Session
-from agentdesk.policy import load_policy
+from steward.config import ORCHESTRATOR_MODEL, Workspace
+from steward.grading import build_eval_approver, run_grader
+from steward.orchestrator import RunResult, Session
+from steward.policy import load_policy
 
 EVALS = Path(__file__).parent
 FIXTURES = EVALS / "fixtures"

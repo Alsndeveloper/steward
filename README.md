@@ -1,12 +1,14 @@
-# AgentDesk
+# Steward
 
-[![CI](https://github.com/Alsndeveloper/agentdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Alsndeveloper/agentdesk/actions/workflows/ci.yml)
+**Your organisation's AI admin, always on your side.**
+
+[![CI](https://github.com/Alsndeveloper/steward/actions/workflows/ci.yml/badge.svg)](https://github.com/Alsndeveloper/steward/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Claude Agent SDK](https://img.shields.io/badge/Claude_Agent_SDK-multi--agent-D97757)
 
 > One request in, a team of AI agents out, and nothing risky happens without your click.
 
-AgentDesk is an **approval-first multi-agent assistant** for business and personal tasks.
+Steward is an **approval-first multi-agent assistant** for business and personal tasks.
 You ask in plain English ("summarise sales.csv for the board and email it to my manager").
 An orchestrator plans the work and hands it to specialist agents, which read your data,
 analyse it in Python, and write an **executive summary** for decisions and/or a detailed
@@ -20,7 +22,7 @@ for **your approval**, and everything is written to an **audit log**.
 
 AI agents are moving from chatting to *acting*: reading inboxes, running code, sending
 emails. Most can't show you what they're about to do, and a single poisoned document can
-steer them (*prompt injection*). AgentDesk keeps the human in charge: the model does the
+steer them (*prompt injection*). Steward keeps the human in charge: the model does the
 legwork, and the rules that decide what's allowed live in code, not in the prompt.
 
 ## The agents
@@ -64,9 +66,9 @@ python3.12 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 mkdir -p workspace/inputs && cp evals/fixtures/sales.csv workspace/inputs/
 
-.venv/bin/agentdesk --profile business \
+.venv/bin/steward --profile business \
   "Using sales.csv, give the board a one-page summary and email it to manager@example.com"
-.venv/bin/agentdesk audit          # see every tool call, verdict and approval
+.venv/bin/steward audit          # see every tool call, verdict and approval
 ```
 
 Auth: uses your Claude Code login, or `ANTHROPIC_API_KEY` in `.env` (see `.env.example`).

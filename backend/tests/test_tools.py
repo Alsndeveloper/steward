@@ -2,9 +2,9 @@ import json
 
 import pandas as pd
 import pytest
-from agentdesk.approvals import ApprovalLedger, compute_action_hash
-from agentdesk.config import Workspace
-from agentdesk.tools import (
+from steward.approvals import ApprovalLedger, compute_action_hash
+from steward.config import Workspace
+from steward.tools import (
     ToolInputError,
     build_data_profile,
     build_tool_name,
@@ -42,7 +42,7 @@ def test_list_inputs_shows_files(ws):
     assert list_input_files(ws) == [{"path": "sales.csv", "bytes": 41}]
 
 
-@pytest.mark.parametrize("relative", ["../agentdesk.db", "../outside.csv", "/etc/hosts"])
+@pytest.mark.parametrize("relative", ["../steward.db", "../outside.csv", "/etc/hosts"])
 def test_input_paths_cannot_escape_inputs(ws, relative):
     ws.db_path.write_text("real file")  # these exist, so only the containment check can refuse
     (ws.root / "outside.csv").write_text("a\n1\n")
@@ -87,7 +87,7 @@ async def test_read_data_wraps_content_as_untrusted(tools):
 
 async def test_read_data_errors_are_reported_not_raised(tools, ws):
     ws.db_path.write_text("real file")
-    result = await tools["read_data"].handler({"path": "../agentdesk.db"})
+    result = await tools["read_data"].handler({"path": "../steward.db"})
     assert result["is_error"]
     assert "outside" in get_text(result)
 

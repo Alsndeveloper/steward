@@ -41,7 +41,7 @@ from .untrusted import UNTRUSTED_NOTICE
 NOTICE_TOOLS = ("WebFetch", "WebSearch", "Read")
 APPROVAL_TIMEOUT_S = 3600
 
-ORCHESTRATOR_PROMPT = """You are the AgentDesk orchestrator. You serve businesses and individuals.
+ORCHESTRATOR_PROMPT = """You are the Steward orchestrator. You serve businesses and individuals.
 You never do the work yourself: you plan, delegate, check, and report.
 You cannot read files or run code; only the Agent tool is available to you.
 
@@ -119,7 +119,7 @@ class Session:
         try:
             return await self._check_tool_call(input_data, tool_use_id)
         except Exception as exc:  # noqa: BLE001 - the gate must fail closed
-            reason = f"AgentDesk gate error ({exc.__class__.__name__})"
+            reason = f"Steward gate error ({exc.__class__.__name__})"
             decision = Decision("deny", reason, "gate-error")
             self.result.denials.append(decision)
             with contextlib.suppress(Exception):  # auditing the failure is best effort
@@ -167,7 +167,7 @@ class Session:
             return build_hook_decision("deny", "Blocked: the person declined this action")
         if decision.verdict == "deny":
             self.result.denials.append(decision)
-            return build_hook_decision("deny", f"Blocked by AgentDesk policy: {decision.reason}")
+            return build_hook_decision("deny", f"Blocked by Steward policy: {decision.reason}")
         return build_hook_decision("allow", decision.reason)
 
     async def _ask(self, request: ApprovalRequest) -> str | None:
@@ -189,7 +189,7 @@ class Session:
         if tool == "Agent":
             target = tool_input.get("subagent_type")
             if target not in self.policy.agent_tools or target == "orchestrator":
-                return Decision("deny", f"no such AgentDesk agent '{target}'", "known-agents")
+                return Decision("deny", f"no such Steward agent '{target}'", "known-agents")
             if tool_input.get("model"):
                 return Decision("deny", "agents may not change model", "known-agents")
         # Freeze ALL writes (not just *.py: macOS filenames are case-insensitive, and scripts

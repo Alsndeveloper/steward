@@ -1,4 +1,4 @@
-"""AgentDesk's own tools, served in-process over MCP (names: mcp__agentdesk__<tool>).
+"""Steward's own tools, served in-process over MCP (names: mcp__steward__<tool>).
 
 - list_inputs / read_data: the data_reader's read-only view of workspace/inputs.
 - save_report: summary agents write Markdown/CSV/text into workspace/outputs.
@@ -22,7 +22,7 @@ from .config import Workspace
 from .policy import find_recipient_domains
 from .untrusted import wrap_untrusted
 
-SERVER_NAME = "agentdesk"
+SERVER_NAME = "steward"
 TABULAR_SUFFIXES = {".csv", ".xlsx", ".json"}
 TEXT_SUFFIXES = {".txt", ".md"}
 MAX_TEXT_CHARS = 20_000

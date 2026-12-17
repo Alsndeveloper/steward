@@ -1,5 +1,5 @@
 import pytest
-from agentdesk.untrusted import CLOSING_TAG, UNTRUSTED_NOTICE, wrap_untrusted
+from steward.untrusted import CLOSING_TAG, UNTRUSTED_NOTICE, wrap_untrusted
 
 
 def test_content_is_wrapped_and_labelled():

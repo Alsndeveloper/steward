@@ -1,4 +1,4 @@
-# agentdesk
+# steward
 
 ## What it is
 Approval-first multi-agent assistant (Claude Agent SDK). An orchestrator delegates to
@@ -8,21 +8,21 @@ profiles live in `policies/`.
 
 ## Commands
 - Install: `python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"`
-- Run: `.venv/bin/agentdesk --profile business "summarise sales.csv for the board"` (put files in workspace/inputs/)
-- Audit log: `.venv/bin/agentdesk audit`
+- Run: `.venv/bin/steward --profile business "summarise sales.csv for the board"` (put files in workspace/inputs/)
+- Audit log: `.venv/bin/steward audit`
 - Run one test: `.venv/bin/pytest backend/tests/test_policy.py::test_name -xvs`
 - Run all tests: `.venv/bin/pytest -q`
 - Lint/format: `.venv/bin/ruff format . && .venv/bin/ruff check --fix .`
 - Evals (cost money, run by hand): `.venv/bin/python evals/run_evals.py`
 
 ## Structure
-- `backend/agentdesk/` – package: `policy.py`, `approvals.py`, `audit.py`, `tools.py`,
+- `backend/steward/` – package: `policy.py`, `approvals.py`, `audit.py`, `tools.py`,
   `untrusted.py`, `agents.py`, `orchestrator.py`, `__main__.py` (CLI), `config.py`
 - `backend/tests/` – pytest, no LLM calls
 - `policies/` – `business.yaml`, `personal.yaml`
 - `evals/` – task cases, fixtures and the eval runner
 - `docs/` – architecture and threat model
-- `workspace/` – runtime folder (git-ignored): `inputs/`, `outputs/`, `outbox/`, `agentdesk.db`
+- `workspace/` – runtime folder (git-ignored): `inputs/`, `outputs/`, `outbox/`, `steward.db`
 
 ## Architecture rules
 - Every tool call goes through the PreToolUse hook → policy engine. Never add a tool path

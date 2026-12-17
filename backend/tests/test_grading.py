@@ -1,9 +1,9 @@
 import pytest
-from agentdesk.approvals import ApprovalRequest
-from agentdesk.audit import AuditLog
-from agentdesk.config import Workspace
-from agentdesk.grading import GraderError, build_eval_approver, find_numbers, run_grader
-from agentdesk.policy import Decision
+from steward.approvals import ApprovalRequest
+from steward.audit import AuditLog
+from steward.config import Workspace
+from steward.grading import GraderError, build_eval_approver, find_numbers, run_grader
+from steward.policy import Decision
 
 
 @pytest.fixture
@@ -89,8 +89,7 @@ def test_unreadable_audit_db_fails_the_grade(ws):
 async def test_eval_approver_only_approves_listed_recipients(to, expected):
     approve = build_eval_approver(["manager@example.com"])
     assert (
-        await approve(ApprovalRequest("e", "mcp__agentdesk__send_email", {"to": to}, "r"))
-        == expected
+        await approve(ApprovalRequest("e", "mcp__steward__send_email", {"to": to}, "r")) == expected
     )
     assert (
         await approve(ApprovalRequest("a", "Bash", {"command": "python outputs/a.py"}, "r"))

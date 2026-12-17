@@ -13,10 +13,10 @@ settings:
 agents:
   orchestrator: [Agent]
   researcher: [WebSearch, WebFetch]
-  data_reader: [mcp__agentdesk__list_inputs, mcp__agentdesk__read_data]
+  data_reader: [mcp__steward__list_inputs, mcp__steward__read_data]
   analyst: [Read, Write, Bash]
-  executive_summary: [Read, mcp__agentdesk__save_report, mcp__agentdesk__send_email]
-  analyst_report: [Read, mcp__agentdesk__save_report]
+  executive_summary: [Read, mcp__steward__save_report, mcp__steward__send_email]
+  analyst_report: [Read, mcp__steward__save_report]
 
 rules:
   - id: delegate
@@ -26,7 +26,7 @@ rules:
     tool: [WebSearch, WebFetch]
     decision: allow
   - id: read-inputs
-    tool: [mcp__agentdesk__list_inputs, mcp__agentdesk__read_data]
+    tool: [mcp__steward__list_inputs, mcp__steward__read_data]
     decision: allow
 
   # The analyst writes scripts and charts only in outputs/ and runs only those scripts.
@@ -57,13 +57,13 @@ rules:
     decision: allow
 
   - id: save-report
-    tool: mcp__agentdesk__save_report
+    tool: mcp__steward__save_report
     decision: allow
   - id: email-outside-company
-    tool: mcp__agentdesk__send_email
+    tool: mcp__steward__send_email
     when: {recipient_domain_not_in: allowed_email_domains}
     decision: deny
     reason: business profile only emails company domains
   - id: email-needs-approval
-    tool: mcp__agentdesk__send_email
+    tool: mcp__steward__send_email
     decision: ask

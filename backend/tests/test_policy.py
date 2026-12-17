@@ -4,10 +4,10 @@ Many cases come from a security review: each bypass found there is a test here.
 """
 
 import pytest
-from agentdesk.config import Workspace
-from agentdesk.policy import PolicyError, build_policy, find_recipient_domains, load_policy
+from steward.config import Workspace
+from steward.policy import PolicyError, build_policy, find_recipient_domains, load_policy
 
-EMAIL = "mcp__agentdesk__send_email"
+EMAIL = "mcp__steward__send_email"
 
 
 @pytest.fixture
@@ -96,7 +96,7 @@ def test_personal_runs_scripts_in_outputs(personal, ws):
     [
         ("outputs/chart.py", "allow"),
         ("chart.py", "deny"),  # workspace root, not outputs
-        ("agentdesk.db", "deny"),  # audit database
+        ("steward.db", "deny"),  # audit database
         ("inputs/sales.csv", "deny"),  # inputs are read-only
         ("/etc/hosts", "deny"),
         ("../../etc/passwd", "deny"),
@@ -126,7 +126,7 @@ def test_symlink_out_of_outputs_is_denied(policy, ws, tmp_path):
     [
         ("analyst", "inputs/sales.csv", "allow"),
         ("analyst", "outputs/result.txt", "allow"),
-        ("analyst", "agentdesk.db", "deny"),
+        ("analyst", "steward.db", "deny"),
         ("executive_summary", "inputs/sales.csv", "deny"),  # it can email, so no raw inputs
         ("executive_summary", "outputs/result.txt", "allow"),
         ("analyst_report", "inputs/sales.csv", "deny"),
@@ -137,12 +137,12 @@ def test_reads_are_limited_per_agent(policy, ws, agent, file_path, expected):
 
 
 def test_reading_data_is_allowed(policy, ws):
-    tool = "mcp__agentdesk__read_data"
+    tool = "mcp__steward__read_data"
     assert get_verdict(policy, ws, "data_reader", tool, path="sales.csv") == "allow"
 
 
 def test_saving_a_report_is_allowed(policy, ws):
-    tool = "mcp__agentdesk__save_report"
+    tool = "mcp__steward__save_report"
     assert get_verdict(policy, ws, "executive_summary", tool, filename="brief.md") == "allow"
 
 

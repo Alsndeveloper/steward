@@ -1,6 +1,6 @@
 import pytest
-from agentdesk.agents import PROMPTS, build_agents
-from agentdesk.policy import PolicyError, build_policy, load_policy
+from steward.agents import PROMPTS, build_agents
+from steward.policy import PolicyError, build_policy, load_policy
 
 
 def test_every_shipped_agent_has_a_prompt():

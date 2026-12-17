@@ -4,15 +4,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from agentdesk import audit as audit_module
-from agentdesk import orchestrator
-from agentdesk.approvals import build_fixed_approver
-from agentdesk.config import Workspace
-from agentdesk.orchestrator import Session, SessionUsedError
-from agentdesk.policy import load_policy
 from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock, ToolUseBlock
+from steward import audit as audit_module
+from steward import orchestrator
+from steward.approvals import build_fixed_approver
+from steward.config import Workspace
+from steward.orchestrator import Session, SessionUsedError
+from steward.policy import load_policy
 
-EMAIL = "mcp__agentdesk__send_email"
+EMAIL = "mcp__steward__send_email"
 EMAIL_ARGS = {"to": ["boss@example.com"], "subject": "s", "body": "b"}
 
 
@@ -52,7 +52,7 @@ async def test_delegating_to_a_known_agent_is_allowed_and_audited(tmp_path):
         {"subagent_type": "analyst", "model": "opus"},
     ],
 )
-async def test_only_agentdesk_agents_can_be_started(tmp_path, tool_input):
+async def test_only_steward_agents_can_be_started(tmp_path, tool_input):
     session, _ = make_session(tmp_path)
     verdict, _ = await check(session, hook_input("Agent", **tool_input))
     assert verdict == "deny"

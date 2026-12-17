@@ -1,5 +1,5 @@
 [project]
-name = "agentdesk"
+name = "steward"
 version = "0.2.0"
 description = "Approval-first multi-agent assistant for business and personal tasks"
 readme = "README.md"
@@ -18,13 +18,13 @@ dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
 postgres = ["psycopg[binary]>=3.2"]   # optional PostgreSQL audit log
 
 [project.scripts]
-agentdesk = "agentdesk.__main__:main"
+steward = "steward.__main__:main"
 
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-# Our package lives in backend/agentdesk, not the repo root.
+# Our package lives in backend/steward, not the repo root.
 [tool.setuptools.packages.find]
 where = ["backend"]
 

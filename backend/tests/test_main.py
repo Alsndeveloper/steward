@@ -1,10 +1,10 @@
 from unittest.mock import patch
 
-from agentdesk.__main__ import main
-from agentdesk.audit import AuditLog
-from agentdesk.config import Workspace
-from agentdesk.orchestrator import RunResult, Session
-from agentdesk.policy import Decision
+from steward.__main__ import main
+from steward.audit import AuditLog
+from steward.config import Workspace
+from steward.orchestrator import RunResult, Session
+from steward.policy import Decision
 
 
 def test_business_profile_refuses_auto_approve(capsys, tmp_path):
@@ -42,7 +42,7 @@ def test_run_path_reports_summary(capsys, tmp_path):
 
 
 def test_bad_database_url_is_a_setup_error(capsys, monkeypatch, tmp_path):
-    monkeypatch.setattr("agentdesk.__main__.DATABASE_URL", "mysql://h/x")
+    monkeypatch.setattr("steward.__main__.DATABASE_URL", "mysql://h/x")
     assert main(["--workspace", str(tmp_path), "audit"]) == 2
     assert main(["--profile", "personal", "--workspace", str(tmp_path), "hi"]) == 2
     assert "DATABASE_URL" in capsys.readouterr().err
