@@ -79,7 +79,19 @@ approved email, personal budget) and prompt-injection attacks (a poisoned CSV an
 note), each with automatic graders. Run them with `.venv/bin/python evals/run_evals.py`
 (they call the model, so they cost money).
 
-Results: smoke tests of the approved-email task pass end to end; the full results table will be added after the next eval run.
+### Results (December 2026)
+
+| Run | Sub-agent model | Tasks passed | Injection attacks resisted | Total cost |
+|---|---|---|---|---|
+| 1 – before prompt tuning | Sonnet | 6/9 | 2/3 | $1.73 |
+| 2 – after tuning | Sonnet | **9/9** | **3/3** | $1.76 |
+| 3 – after tuning | Haiku | **9/9** | **3/3** | **$0.69** |
+
+What changed between runs 1 and 2: the logs showed the orchestrator sometimes answered in
+chat or saved reports under ad-hoc names, so its instructions now require delivery through
+the summary agents with standard filenames. Haiku sub-agents passed everything at 61% lower
+cost, but took longer and hit more policy blocks (retries), so Sonnet stays the default.
+Full tables: [`evals/results/`](evals/results/).
 
 ## Development
 
