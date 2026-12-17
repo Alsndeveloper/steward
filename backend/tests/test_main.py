@@ -39,3 +39,10 @@ def test_run_path_reports_summary(capsys, tmp_path):
         code = main(["--profile", "personal", "--workspace", str(tmp_path), "do", "it"])
     assert code == 0
     assert "profile: personal" in capsys.readouterr().out
+
+
+def test_bad_database_url_is_a_setup_error(capsys, monkeypatch, tmp_path):
+    monkeypatch.setattr("agentdesk.__main__.DATABASE_URL", "mysql://h/x")
+    assert main(["--workspace", str(tmp_path), "audit"]) == 2
+    assert main(["--profile", "personal", "--workspace", str(tmp_path), "hi"]) == 2
+    assert "DATABASE_URL" in capsys.readouterr().err

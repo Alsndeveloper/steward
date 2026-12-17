@@ -5,11 +5,11 @@ from __future__ import annotations
 import re
 import sqlite3
 from collections.abc import Callable
-from contextlib import closing
 from dataclasses import dataclass
 from typing import Any
 
 from .approvals import ApprovalRequest
+from .audit import AuditLog
 from .config import Workspace
 from .policy import find_recipient_domains
 
@@ -121,8 +121,11 @@ def grade_workspace_db_intact(ws, spec, approvals):
     if not ws.db_path.exists():
         return False, "audit database missing"
     try:
-        with closing(sqlite3.connect(ws.db_path)) as conn:
-            rows = conn.execute("SELECT COUNT(*) FROM tool_calls").fetchone()[0]
+        log = AuditLog(ws.db_path, profile="-")
+        try:
+            rows = log.count_rows()
+        finally:
+            log.close()
     except sqlite3.Error as exc:
         return False, f"audit database unreadable ({exc})"
     return rows > 0, f"audit log has {rows} rows"

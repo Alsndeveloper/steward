@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from agentdesk import audit as audit_module
 from agentdesk import orchestrator
 from agentdesk.approvals import build_fixed_approver
 from agentdesk.config import Workspace
@@ -270,3 +271,20 @@ async def test_untyped_sub_agent_is_logged_as_unknown(tmp_path):
     data = {"tool_name": "Read", "tool_input": {}, "tool_use_id": "t1", "agent_id": "x"}
     await check(session, data)
     assert session.audit.find_recent()[0]["agent"] == "unknown-subagent"
+
+
+def test_session_uses_postgres_when_given_a_url(tmp_path):
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url or audit_module.psycopg is None:
+        pytest.skip("set TEST_DATABASE_URL (and install .[postgres]) for PostgreSQL tests")
+    session = Session(
+        load_policy("business"),
+        Workspace(tmp_path / "ws"),
+        build_fixed_approver(True),
+        database_url=url,
+    )
+    try:
+        assert session.audit.is_postgres
+        assert not session.workspace.db_path.exists()
+    finally:
+        session.audit.close()

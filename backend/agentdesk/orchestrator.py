@@ -31,7 +31,7 @@ from claude_agent_sdk import (
 
 from .agents import build_agents
 from .approvals import ApprovalLedger, ApprovalRequest, Approver
-from .audit import AuditLog
+from .audit import AuditLog, get_audit_target
 from .config import ORCHESTRATOR_MODEL, SUBAGENT_MODEL, Workspace
 from .policy import Decision, Policy, is_path_within
 from .tools import SERVER_NAME, build_tool_server
@@ -95,13 +95,14 @@ class Session:
         approver: Approver,
         orchestrator_model: str = ORCHESTRATOR_MODEL,
         subagent_model: str = SUBAGENT_MODEL,
+        database_url: str | None = None,  # only the CLI reads DATABASE_URL from the env
     ) -> None:
         self.policy = policy
         self.workspace = workspace.create()
         self.approver = approver
         self.orchestrator_model = orchestrator_model
         self.subagent_model = subagent_model
-        self.audit = AuditLog(workspace.db_path, policy.profile)
+        self.audit = AuditLog(get_audit_target(database_url, self.workspace), policy.profile)
         self.ledger = ApprovalLedger()
         self.result = RunResult()
         self._scripts_pending = 0
@@ -200,7 +201,8 @@ class Session:
     ) -> dict[str, Any]:
         failed = input_data.get("hook_event_name") == "PostToolUseFailure"
         call_id = input_data.get("tool_use_id") or tool_use_id or ""
-        self.audit.record_finish(call_id, "error" if failed else "ok")
+        with contextlib.suppress(Exception):  # a lost DB must not crash the run mid-tool
+            self.audit.record_finish(call_id, "error" if failed else "ok")
         if not failed and input_data.get("tool_name") in NOTICE_TOOLS:
             return {
                 "hookSpecificOutput": {

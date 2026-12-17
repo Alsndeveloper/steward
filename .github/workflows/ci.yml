@@ -7,13 +7,25 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: agentdesk_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agentdesk_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,postgres]"
       - run: ruff format --check .
       - run: ruff check .
-      # Unit tests never call an LLM. Evals cost money, so they run by hand only.
-      - run: pytest -q
+      # Unit tests never call an LLM (both SQLite and PostgreSQL audit backends are tested).
+      # Evals cost money, so they run by hand.
+      - run: pytest -q -rs   # -rs lists skips, so missing PostgreSQL tests are visible

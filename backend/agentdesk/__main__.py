@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 from .approvals import ask_in_terminal, build_auto_approver
-from .audit import AuditLog
-from .config import DEFAULT_WORKSPACE, Workspace
+from .audit import AuditConfigError, AuditLog, get_audit_target
+from .config import DATABASE_URL, DEFAULT_WORKSPACE, Workspace
 from .orchestrator import Session
 from .policy import PolicyError, load_policy
 
@@ -33,11 +33,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def print_audit(workspace: Workspace, limit: int) -> None:
-    if not workspace.db_path.exists():
+def print_audit(workspace: Workspace, limit: int, database_url: str | None) -> None:
+    target = get_audit_target(database_url, workspace)
+    if not database_url and not workspace.db_path.exists():
         print("No audit log yet.")
         return
-    log = AuditLog(workspace.db_path, profile="-")
+    log = AuditLog(target, profile="-")
     try:
         for row in reversed(log.find_recent(limit)):
             ms = f"{row['duration_ms']:.0f}ms" if row["duration_ms"] is not None else "-"
@@ -53,7 +54,11 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     workspace = Workspace(args.workspace.resolve()) if args.workspace else DEFAULT_WORKSPACE
     if args.request == ["audit"]:
-        print_audit(workspace, args.limit)
+        try:
+            print_audit(workspace, args.limit, DATABASE_URL)
+        except AuditConfigError as exc:
+            print(f"Setup error: {exc}", file=sys.stderr)
+            return 2
         return 0
     try:
         policy = load_policy(args.profile)
@@ -65,9 +70,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     approver = build_auto_approver() if args.auto_approve else ask_in_terminal
     try:
-        session = Session(policy, workspace, approver)
-    except PolicyError as exc:
-        print(f"Policy error: {exc}", file=sys.stderr)
+        session = Session(policy, workspace, approver, database_url=DATABASE_URL)
+    except (PolicyError, AuditConfigError) as exc:
+        print(f"Setup error: {exc}", file=sys.stderr)
         return 2
     print(f"AgentDesk | profile: {policy.profile} | workspace: {workspace.root}")
     result = asyncio.run(session.run(" ".join(args.request)))
